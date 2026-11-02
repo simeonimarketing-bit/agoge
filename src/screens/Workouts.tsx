@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useStore } from '../lib/store'
-import { canonico, idInSlot, fmtCarico, fmtData, fmtBlocco, isEffettiva, tonnellaggioSessione, pianoSerie, TIPI_LABEL } from '../lib/progression'
+import { canonico, nomeInScheda, idInSlot, fmtCarico, fmtData, fmtBlocco, isEffettiva, tonnellaggioSessione, pianoSerie, TIPI_LABEL } from '../lib/progression'
 
 export default function Workouts() {
   const { stato, invia } = useStore()
@@ -48,7 +48,7 @@ export default function Workouts() {
         {e.note && <div className="exercise-note-preview"><b>Note della seduta</b><br />{e.note}</div>}
       </section>
     })}
-    {nonSvolti.length > 0 && <details className="card"><summary>Esercizi non registrati ({nonSvolti.length})</summary><ul>{nonSvolti.map(p => <li key={p.ordine}>{canonico(stato, p.esercizioId)?.nome ?? p.nomePdf}</li>)}</ul></details>}
+    {nonSvolti.length > 0 && <details className="card"><summary>Esercizi non registrati ({nonSvolti.length})</summary><ul>{nonSvolti.map(p => <li key={p.ordine}>{nomeInScheda(stato, p).titolo}</li>)}</ul></details>}
     <section className="card stack exercise-notes"><label htmlFor="workout-note" className="kicker">Cosa ricordare per la prossima seduta</label><textarea id="workout-note" placeholder="Cosa ha funzionato? Cosa vuoi cambiare?" value={stato.noteWorkout[s.id] ?? ''} onChange={e => invia({ t: 'nota-workout', id: s.id, testo: e.target.value })} /><span className="tiny fade-dim">Salvataggio automatico.</span></section>
     <button className="btn btn--ghost" style={{ color: 'var(--fire)' }} onClick={() => {
       if (!confirm(`Eliminare l’allenamento del ${fmtData(s.data)} · ${s.giornoNome}? Serie, carichi e note di questa seduta spariscono dallo storico e non si recuperano.`)) return

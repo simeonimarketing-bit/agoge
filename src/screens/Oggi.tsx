@@ -6,7 +6,7 @@ import { useStore, oggiISO, giorniTra } from '../lib/store'
 import {
   settimanaCorrente, blocchiSettimana, targetBlocco, ultimaVolta, record, recordReps,
   incrementoDefault, tonnellaggioSessione, serieAllenantiSessione, serieEffettiveSessione, fmtKg, fmtData, fmtBlocco,
-  programmaAttivo, canonico, isAllenante, isEffettiva, rirMedio, PASSO_CARICO, arrotondaCarico, fmtCarico,
+  programmaAttivo, canonico, nomeInScheda, isAllenante, isEffettiva, rirMedio, PASSO_CARICO, arrotondaCarico, fmtCarico,
   TIPI_SIGLA, TIPI_LABEL, pianoSerie, serieEffettivePianificate, ultimaNota, SCARICO, chiaveSlot, idInSlot,
 } from '../lib/progression'
 import { BigNum, Quote, PlateCalc, Sheet, Stepper, RirSelect, TecnicaSelect, Progress, useWakeLock } from '../components/comuni'
@@ -34,6 +34,7 @@ function LogSheet({ p, settimana, avvicinamento, onClose, onSerieEffettiva, onRi
 }) {
   const { stato, invia } = useStore()
   const can = canonico(stato, p.esercizioId)!
+  const nomi = nomeInScheda(stato, p)
   const blocchi = blocchiSettimana(p, settimana)
   const ultima = ultimaVolta(stato, p.esercizioId)
   const notaPrecedente = ultimaNota(stato, p.esercizioId)
@@ -66,7 +67,7 @@ function LogSheet({ p, settimana, avvicinamento, onClose, onSerieEffettiva, onRi
   const [vediTipi, setVediTipi] = useState(false)
 
   const persisti = (agg: LogSerie[], n = note) =>
-    invia({ t: 'logga-esercizio', log: { esercizioId: p.esercizioId, nome: can.nome, prescrizione: blocchi, serie: agg, note: n.trim() || undefined } })
+    invia({ t: 'logga-esercizio', log: { esercizioId: p.esercizioId, nome: nomi.titolo, prescrizione: blocchi, serie: agg, note: n.trim() || undefined } })
 
   function salva(s: LogSerie) {
     const agg = [...serie, s]
@@ -112,7 +113,8 @@ function LogSheet({ p, settimana, avvicinamento, onClose, onSerieEffettiva, onRi
       <div className="stack">
         <div>
           <div className="kicker">{blocchi.map(fmtBlocco).join(' + ')}{p.rest ? ` · rest ${p.rest}"` : ''}</div>
-          <h2 style={{ fontSize: '1.35rem', fontWeight: 800, marginTop: 2, lineHeight: 1.15 }}>{can.nome}</h2>
+          <h2 style={{ fontSize: '1.35rem', fontWeight: 800, marginTop: 2, lineHeight: 1.15 }}>{nomi.titolo}</h2>
+          {nomi.coach && <div className="small fade-dim">Dal coach: {nomi.coach}</div>}
           <button className="small fade-dim" onClick={() => setModificaNome(v => !v)}>✎ Personalizza nome</button>
           {modificaNome && <form className="stack" onSubmit={e => { e.preventDefault(); if (!nome.trim()) return; onRinomina(nome); setModificaNome(false) }}>
             <label className="small">Nome del macchinario<input aria-label="Nome personalizzato" maxLength={120} value={nome} onChange={e => setNome(e.target.value)} /></label>
@@ -466,7 +468,7 @@ export default function Oggi() {
             <div style={{ margin: '8px 0 6px' }}><Progress done={serieFatte} total={seriePianificate} /></div>
             {prossimo && (
               <div className="tiny fade-dim">
-                Prossimo: <b style={{ color: 'var(--text)' }}>{canonico(stato, prossimo.esercizioId)?.nome}</b> — {blocchiSettimana(prossimo, sett.n).map(fmtBlocco).join(' + ')}
+                Prossimo: <b style={{ color: 'var(--text)' }}>{nomeInScheda(stato, prossimo).titolo}</b> — {blocchiSettimana(prossimo, sett.n).map(fmtBlocco).join(' + ')}
               </div>
             )}
           </div>
@@ -493,7 +495,7 @@ export default function Oggi() {
 
       <div className="stack" style={{ gap: 8 }}>
         {ordinati.map(p => {
-          const can = canonico(stato, p.esercizioId)!
+          const nomi = nomeInScheda(stato, p)
           const blocchi = blocchiSettimana(p, sett.n)
           const fatto = fatti.has(p.esercizioId)
           const inAttesa = rimandati.has(p.esercizioId)
@@ -508,7 +510,7 @@ export default function Oggi() {
               <button key={p.esercizioId + p.ordine} className="card card--fatta row row--between anim-done" onClick={() => setAperto(p.esercizioId)}>
                 <span className="small" style={{ textAlign: 'left' }}>
                   <span style={{ color: 'var(--fire)', marginRight: 8 }}>✓</span>
-                  <b>{can.nome}</b> — {log.serie.length} serie{top > 0 ? ` — ${fmtCarico(top)} kg` : ''}
+                  <b>{nomi.titolo}</b> — {log.serie.length} serie{top > 0 ? ` — ${fmtCarico(top)} kg` : ''}
                 </span>
                 <span className="tiny fade-dim">apri</span>
               </button>
@@ -534,7 +536,8 @@ export default function Oggi() {
               }}>
                 <div className="row row--between" style={{ alignItems: 'flex-start' }}>
                   <div style={{ flex: 1, paddingLeft: 8 }}>
-                    <div style={{ fontWeight: 800, fontSize: '1.02rem', lineHeight: 1.2 }}>{can.nome}</div>
+                    <div style={{ fontWeight: 800, fontSize: '1.02rem', lineHeight: 1.2 }}>{nomi.titolo}</div>
+                    {nomi.coach && <div className="tiny fade-dim" style={{ marginTop: 1 }}>Dal coach: {nomi.coach}</div>}
                     <div className="small fade-dim" style={{ marginTop: 2 }}>
                       {blocchi.map(fmtBlocco).join('  +  ')}{p.rest ? `  ·  rest ${p.rest}"` : ''}
                     </div>
@@ -557,13 +560,13 @@ export default function Oggi() {
               </button>
               {collegatoAlSuccessivo(p) && (() => {
                 const successivo = ordineScheda[ordineScheda.findIndex(x => x.esercizioId === p.esercizioId) + 1]
-                return successivo && <div className="tiny" style={{ marginTop: 8, paddingLeft: 8, color: 'var(--fire)' }}>⇄ In superserie con {canonico(stato, successivo.esercizioId)?.nome}</div>
+                return successivo && <div className="tiny" style={{ marginTop: 8, paddingLeft: 8, color: 'var(--fire)' }}>⇄ In superserie con {nomeInScheda(stato, successivo).titolo}</div>
               })()}
               {inSessione && !fatto && (
                 <div className="row" style={{ marginTop: 8, paddingLeft: 8, gap: 8, flexWrap: 'wrap' }}>
                   {inAttesa
                     ? <span className="tiny" style={{ color: 'var(--fire)' }}>In attesa — attrezzo occupato</span>
-                    : <button className="tiny fade-dim" onClick={() => { if (confirm(`Rimandare ${can.nome} alla fine della seduta?`)) invia({ t: 'rimanda-esercizio', esercizioId: p.esercizioId }) }}>
+                    : <button className="tiny fade-dim" onClick={() => { if (confirm(`Rimandare ${nomi.titolo} alla fine della seduta?`)) invia({ t: 'rimanda-esercizio', esercizioId: p.esercizioId }) }}>
                         ⟳ occupato, rimanda
                       </button>}
                   {alternative.length > 0 && (
@@ -590,10 +593,10 @@ export default function Oggi() {
           onSerieEffettiva={fatte => dopoSerie(p, fatte)}
           onRinomina={testo => rinomina(p, testo)}
           altriGiorni={programma.giorni.filter(x => x.n !== giorno.n && x.prescrizioni.some(y => y.esercizioId === p.base)).map(x => x.n)}
-          superserie={g.length > 1 ? g.map(x => canonico(stato, x.esercizioId)?.nome).join(' + ') : null}
+          superserie={g.length > 1 ? g.map(x => nomeInScheda(stato, x).titolo).join(' + ') : null}
           successivo={(() => {
             const dopo = ordineScheda[ordineScheda.findIndex(x => x.esercizioId === p.esercizioId) + 1]
-            return dopo ? { nome: canonico(stato, dopo.esercizioId)?.nome ?? dopo.nomePdf, collegato: collegatoAlSuccessivo(p) } : null
+            return dopo ? { nome: nomeInScheda(stato, dopo).titolo, collegato: collegatoAlSuccessivo(p) } : null
           })()}
           onCollega={attiva => invia({ t: 'superserie', chiave: chiaveSlot(programma.id, giorno.n, p.base), attiva })}
         />

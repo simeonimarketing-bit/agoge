@@ -14,7 +14,7 @@ interface Vista {
   pasti: Pasto[]
   stima: (pasto: Pasto, n: number) => Stima
   conBase: (pasto: Pasto) => boolean
-  integrazione: { colazione?: string; cena?: string } | null
+  integrazione: { colazione?: string; cena?: string; intra?: string } | null
   sgarriOgni: number | null
   frequenze: boolean
   regole: string[]
@@ -318,7 +318,7 @@ function Tavola({ vista }: { vista: Vista }) {
             </button>}
           </div>
           <div className="tiny" style={{ color: 'var(--dim)', marginTop: -8 }}>
-            {[vista.integrazione.colazione && `Colazione: ${vista.integrazione.colazione}`, vista.integrazione.cena && `Cena: ${vista.integrazione.cena}`].filter(Boolean).join(' · ')}
+            {[vista.integrazione.colazione && `Colazione: ${vista.integrazione.colazione}`, vista.integrazione.cena && `Cena: ${vista.integrazione.cena}`, vista.integrazione.intra && `Intraworkout: ${vista.integrazione.intra}`].filter(Boolean).join(' · ')}
           </div>
           </>}
 

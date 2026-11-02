@@ -187,27 +187,31 @@ test('lettura di un documento archiviato salva lo storico senza attivarlo', asyn
 test('nome per giorno, superserie, timer che sopravvive alla ricarica, eliminazione dallo storico', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Sono Salvatore · usa il mio programma' }).click()
-  // la chest press c'è nel giorno 1 e nel giorno 5: la rinomino solo nel 5
-  await page.getByRole('button', { name: /^G5 ·/ }).click()
+  // la chest press c'è nel giorno 1 e nel giorno 4: la rinomino solo nel 4
+  await page.getByRole('button', { name: /^G4 ·/ }).click()
   await page.getByRole('button').filter({ hasText: /^Chest press/ }).click()
   await page.getByRole('button', { name: '✎ Personalizza nome' }).click()
   await page.getByLabel('Nome personalizzato').fill('Chest press Flex Leverage')
   await page.getByRole('button', { name: 'Salva nome', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Chest press Flex Leverage' })).toBeVisible()
+  // il nome scritto dal coach resta visibile sotto quello personalizzato
+  await expect(page.getByText('Dal coach: Chest press').first()).toBeVisible()
   await page.getByRole('button', { name: 'Chiudi', exact: true }).click()
   await page.getByRole('button', { name: /^G1 ·/ }).click()
   await expect(page.getByText('Chest press Flex Leverage')).toHaveCount(0)
-  await expect(page.getByText('Chest press', { exact: true })).toBeVisible()
-  await page.getByRole('button', { name: /^G5 ·/ }).click()
+  await expect(page.getByText('Chest Press', { exact: true })).toBeVisible()
+  // il nome del coach arriva per intero, senza accorciarlo al catalogo
+  await expect(page.getByText('Alzata laterale in piedi alla macchina', { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: /^G4 ·/ }).click()
 
-  // superserie: alzate laterali + chest press, il recupero parte solo a fine giro
-  await page.getByRole('button').filter({ hasText: /^Alzate laterali manubri/ }).click()
-  await page.getByRole('button', { name: '⇄ Fai in superserie con Chest press Flex Leverage' }).click()
+  // superserie: alzate laterali + frontali, il recupero parte solo a fine giro
+  await page.getByRole('button').filter({ hasText: /^Alzate laterali seduto/ }).click()
+  await page.getByRole('button', { name: '⇄ Fai in superserie con Alzate frontali seduto con manubri (in superserie con le laterali)' }).click()
   await page.getByRole('button', { name: /^Segna / }).click()
-  await expect(page.getByRole('heading', { name: 'Chest press Flex Leverage' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Alzate frontali seduto con manubri (in superserie con le laterali)' })).toBeVisible()
   await expect(page.getByRole('timer')).toHaveCount(0)
   await page.getByRole('button', { name: /^Segna / }).click()
-  await expect(page.getByRole('heading', { name: 'Alzate laterali manubri' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Alzate laterali seduto con manubri (in superserie con le frontali)' })).toBeVisible()
   await expect(page.getByRole('timer')).toContainText('quando ti senti pronto')
   await page.getByRole('button', { name: 'Chiudi', exact: true }).click()
   await page.screenshot({ path: 'test-results/superserie-mobile.png', fullPage: true })
@@ -221,7 +225,7 @@ test('nome per giorno, superserie, timer che sopravvive alla ricarica, eliminazi
 
   await page.getByRole('button', { name: 'Storico', exact: true }).click()
   await page.getByRole('button').filter({ hasText: 'kg di volume' }).click()
-  await expect(page.getByRole('heading', { name: 'Chest press Flex Leverage' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Alzate laterali seduto con manubri (in superserie con le frontali)' })).toBeVisible()
   page.once('dialog', d => d.accept())
   await page.getByRole('button', { name: 'Elimina questo allenamento' }).click()
   await expect(page.getByText('I tuoi resoconti compariranno qui dopo il primo allenamento.')).toBeVisible()

@@ -24,20 +24,23 @@ test('tutti i PDF di Antonio si leggono senza errori bloccanti', { skip: !presen
   }
 })
 
-test('la scheda di settembre coincide con quella caricata a mano', { skip: !presenti }, async () => {
-  const f = 'Allenamento - Salvatore Simeoni - Settembre Ottobre.pdf'
+test('la scheda di novembre coincide con quella caricata a mano', { skip: !presenti }, async () => {
+  const f = 'Allenamento - Salvatore Simeoni - Novembre.pdf'
   const p = leggiPdfAntonio(await pdf(f), f).programma!
-  assert.equal(p.nome, 'Settembre Ottobre')
+  assert.equal(p.nome, 'Novembre')
   assert.equal(p.dataInizio, PROGRAMMA.dataInizio)
   assert.equal(p.durataSettimane, PROGRAMMA.durataSettimane)
   assert.ok(p.avvicinamento)
   assert.deepEqual(p.giorni.map(g => g.addome), PROGRAMMA.giorni.map(g => !!g.addome))
   PROGRAMMA.giorni.forEach((g, i) => {
-    assert.equal(p.giorni[i].esercizi.length, g.prescrizioni.length, g.nome)
-    g.prescrizioni.forEach((atteso, j) => {
+    // una superserie scritta in una riga sola («3x10-15+10-15») a mano diventa due esercizi
+    const prescrizioni = g.prescrizioni.filter(x => !x.flag?.includes('diviso in due'))
+    assert.equal(p.giorni[i].esercizi.length, prescrizioni.length, g.nome)
+    prescrizioni.forEach((atteso, j) => {
       const letto = p.giorni[i].esercizi[j]
       assert.equal(letto.rest, atteso.rest ?? null, atteso.nomePdf)
-      for (const w of letto.settimane) assert.deepEqual(
+      // i refusi del coach corretti a mano (flag «refuso») non si confrontano
+      for (const w of letto.settimane.filter(w => !(atteso.flag?.includes('refuso') && atteso.flag.includes(`Sett ${w.n}`)))) assert.deepEqual(
         w.blocchi.map(b => [b.sets, b.repMin, b.repMax, !!b.backOff, b.tecnica]),
         atteso.blocchi[w.n].map(b => [b.sets, b.repMin, b.repMax ?? null, !!b.backOff, b.tecnica ?? null]),
         `${atteso.nomePdf} settimana ${w.n}`)
@@ -46,13 +49,13 @@ test('la scheda di settembre coincide con quella caricata a mano', { skip: !pres
 })
 
 test('piano alimentare e misure del check coincidono con quelli dell’app', { skip: !presenti }, async () => {
-  const f = 'Alimentazione Salvatore Simeoni Settembre Ottobre.pdf'
+  const f = 'Alimentazione Salvatore Simeoni Novembre.pdf'
   const d = leggiPdfAntonio(await pdf(f), f)
-  assert.equal(d.alimentazione!.nome, 'Settembre Ottobre')
+  assert.equal(d.alimentazione!.nome, 'Novembre')
   assert.deepEqual(d.alimentazione!.pasti.map(p => p.opzioni.length), PASTI.map(p => p.opzioni.length))
   assert.deepEqual(d.alimentazione!.pasti.flatMap(p => p.opzioni.map(o => o.categorie.sort())), PASTI.flatMap(p => p.opzioni.map(o => [...o.categorie].sort())))
-  assert.match(d.alimentazione!.pasti[3].nota ?? '', /^Base fissa: 120g pane/)
-  // tutti e sette i check storici, dalla prima pagina di ogni piano
+  assert.match(d.alimentazione!.pasti[3].nota ?? '', /^Base fissa: Giorni di riposo: 120g pane .*Giorni di allenamento: 80g riso/)
+  // tutti e otto i check storici, dalla prima pagina di ogni piano
   const letti = []
   for (const f of fs.readdirSync(DIR).filter(f => f.startsWith('Alimentazione'))) letti.push(...leggiPdfAntonio(await pdf(f), f).checks)
   for (const atteso of CHECKS) {

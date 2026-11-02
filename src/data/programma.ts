@@ -13,11 +13,125 @@ const col4 = (w12: Blocco[], w3: Blocco[], w4: Blocco[], w5: Blocco[]) =>
 const topBackOff = (topReps: [number, number] = [6, 8], boReps: [number, number] = [10, 12]) =>
   [b(1, topReps[0], topReps[1]), b(1, boReps[0], boReps[1], { backOff: true })]
 
-// ————— PROGRAMMA CORRENTE — parsato dal PDF "Settembre Ottobre" —————
-// Data inizio 21/09/2026 · 5 settimane · tutte le colonne-settimana sono identiche:
-// la progressione è tutta nel log book ("batti carico o reps, non i set").
-// Conferma import 21/09/2026: 4 canonici nuovi, 3 letture flaggate (vedi flag).
+// ————— PROGRAMMA CORRENTE — parsato dal PDF "Novembre" —————
+// Data inizio 02/11/2026 · 5 settimane · colonne-settimana identiche come a Set/Ott.
+// Split nuovo: push · pull · gambe · upper · glutei e femorali.
+// Import 02/11/2026: 6 canonici nuovi, letture dubbie segnate nei flag.
 export const PROGRAMMA: Programma = {
+  id: 'novembre-2026',
+  nome: 'Novembre',
+  dataInizio: '2026-11-02',
+  durataSettimane: 5,
+  pdfSorgente: 'Allenamento - Salvatore Simeoni - Novembre.pdf',
+  nota: 'Cedimento a ogni set indicato. Prima 2-3 serie di avvicinamento a carico progressivo (30% · 50% · 80%).',
+  giorni: [
+    {
+      n: 1, nome: 'PUSH',
+      prescrizioni: [
+        { esercizioId: 'alzate-laterali-macchina', nomePdf: 'Alzata laterale in piedi alla macchina', ordine: 1,
+          blocchi: tutte([b(3, 10, 15, { tecnica: '+1 drop' })]), note: 'Dopo l’ultima serie 1 drop del 50% e continua a cedimento' },
+        { esercizioId: 'smith-panca-15', nomePdf: 'Distensioni alla smith con panca 15°', ordine: 2,
+          blocchi: tutte(topBackOff()), note: 'Carica!',
+          flag: 'Sett 2 nel PDF dice «1x10-1220»: refuso, letto 1×10-12 come le altre settimane' },
+        { esercizioId: 'croci-cavi', nomePdf: 'Croci ai cavi in piedi dall’alto', ordine: 3,
+          blocchi: tutte([b(2, 10, 12, { tecnica: '+1 drop' })]), note: '1 drop dopo l’ultima · F1 in contrazione' },
+        { esercizioId: 'chest-press', nomePdf: 'Chest Press', ordine: 4,
+          blocchi: tutte([b(2, 10, 12)]), note: 'Tensione continua' },
+        { esercizioId: 'alzate-laterali-cavo', nomePdf: 'Alzata laterale singola al cavo', ordine: 5,
+          blocchi: tutte([b(3, 10, 15)]), note: 'Cavo da dietro' },
+        { esercizioId: 'push-down-vulken', nomePdf: 'Push down corda o vulken', ordine: 6,
+          blocchi: tutte([b(3, 12, 15)]),
+          flag: 'Il coach lascia scegliere corda o vulken: agganciato al vulken come a Set/Ott, per non spezzare lo storico' },
+        { esercizioId: 'dist-cavo-nuca', nomePdf: 'Distensione corda o vulken dietro la nuca', ordine: 7,
+          blocchi: tutte([b(2, 12, 15)]) },
+      ],
+    },
+    {
+      n: 2, nome: 'PULL', addome: true,
+      prescrizioni: [
+        { esercizioId: 'high-row-nautilus', nomePdf: 'High row maniglia singola alla macchina nautilus', ordine: 1,
+          blocchi: tutte([b(3, 10, 15)]), note: 'Focus gran dorsale' },
+        { esercizioId: 'tbar-row', nomePdf: 'Rowing machine presa prona', ordine: 2,
+          blocchi: tutte([b(2, 6, 8), b(1, 10, 12, { backOff: true })]), note: 'Focus centro schiena · finito l’esercizio, kelso shrug al massimo' },
+        { esercizioId: 'lat-machine-trazy', nomePdf: 'Lat machine mag grip o trazy bar o triangolo largo', ordine: 3,
+          blocchi: tutte(topBackOff()), note: 'Busto dritto, focus gran dorsale',
+          flag: 'Sett 2 nel PDF dice «1x10-1220»: refuso, letto 1×10-12' },
+        { esercizioId: 'pulldown-machine', nomePdf: 'Pulldown machine', ordine: 4,
+          blocchi: tutte([b(2, 10, 12)]),
+          flag: '«machine»: canonico nuovo, separato dal pulldown al cavo dei cicli precedenti' },
+        { esercizioId: 'apertura-posteriori', nomePdf: 'Rear delt machine alla pec fly o apertura cavi per posteriori', ordine: 5,
+          blocchi: tutte([b(2, 10, 12)]) },
+        { esercizioId: 'curl-bil-ez', nomePdf: 'Curl bil ez in piedi', ordine: 6,
+          blocchi: tutte([b(3, 10, 12)]), note: 'Lento e controllato' },
+        { esercizioId: 'curl-hammer', nomePdf: 'Curl martello seduto su panca a 80°', ordine: 7,
+          blocchi: tutte([b(2, 12, 15)]) },
+      ],
+    },
+    {
+      n: 3, nome: 'GAMBE', addome: true,
+      prescrizioni: [
+        { esercizioId: 'leg-extension', nomePdf: 'Leg extension', ordine: 1,
+          blocchi: tutte([b(3, 10, 15)]), note: 'F1 in allungamento' },
+        { esercizioId: 'leg-curl', nomePdf: 'Leg curl', ordine: 2,
+          blocchi: tutte([b(3, 10, 15)]), note: 'F1 in contrazione' },
+        { esercizioId: 'adductor', nomePdf: 'Adduttori', ordine: 3,
+          blocchi: tutte([b(2, 10, 15)]), note: 'F1 in contrazione' },
+        { esercizioId: 'leg-press', nomePdf: 'Leg press a 45°', ordine: 4,
+          blocchi: tutte(topBackOff()), note: 'Carica!' },
+        { esercizioId: 'hack-squat', nomePdf: 'Hack squat', ordine: 5,
+          blocchi: tutte([b(2, 10, 12)]), note: 'Tensione continua' },
+        { esercizioId: 'hip-thrust', nomePdf: 'Hip trust alla macchina o alla smith', ordine: 6,
+          blocchi: tutte([b(2, 10, 15)]), note: 'F1 in contrazione' },
+        { esercizioId: 'polpacci-pressa', nomePdf: 'Polpacci (seduto o in piedi o alla leg press)', ordine: 7,
+          blocchi: tutte([b(4, 12, 15)]) },
+      ],
+    },
+    {
+      n: 4, nome: 'UPPER',
+      prescrizioni: [
+        { esercizioId: 'pulley-asta-dritta', nomePdf: 'Pulley asta presa prona', ordine: 1,
+          blocchi: tutte([b(3, 10, 15)]), note: 'Focus gran dorsale' },
+        { esercizioId: 'chest-press', nomePdf: 'Chest press', ordine: 2,
+          blocchi: tutte([b(3, 6, 8)]), note: 'F1 al petto, discesa lenta' },
+        { esercizioId: 'pec-fly', nomePdf: 'Pec fly', ordine: 3,
+          blocchi: tutte([b(2, 10, 12)]), note: 'F1 in contrazione' },
+        { esercizioId: 'croci-panca-30', nomePdf: 'Croci manubri panca a 30', ordine: 4,
+          blocchi: tutte([b(2, 10, 12)]) },
+        { esercizioId: 'alzate-laterali-manubri', nomePdf: 'Alzate laterali seduto con manubri (in superserie con le frontali)', ordine: 5,
+          blocchi: tutte([b(3, 10, 15)]), note: 'In superserie con le alzate frontali · lento e controllato' },
+        { esercizioId: 'alzate-frontali-manubri', nomePdf: 'Alzate frontali seduto con manubri (in superserie con le laterali)', ordine: 6,
+          blocchi: tutte([b(3, 10, 15)]), note: 'Subito dopo le laterali, senza recupero · lento e controllato',
+          flag: '«3x10-15+10-15» diviso in due esercizi: collegali con «Fai in superserie»' },
+        { esercizioId: 'curl-concentrato-scott', nomePdf: 'Curl manubrio singolo panca scott', ordine: 7,
+          blocchi: tutte([b(3, 10, 15)]) },
+        { esercizioId: 'push-down-sbarra-v', nomePdf: 'Push down sbarra a V su panca', ordine: 8,
+          blocchi: tutte([b(3, 10, 15)]) },
+      ],
+    },
+    {
+      n: 5, nome: 'GLUTEI FEMORALI', addome: true,
+      prescrizioni: [
+        { esercizioId: 'rdl-belt', nomePdf: 'RDL alla belt', ordine: 1,
+          blocchi: tutte(topBackOff()), note: 'Spingi di glutei, scendi sotto al ginocchio, non oltre',
+          flag: 'Alla belt machine: canonico nuovo, lo storico dell’RDL col bilanciere resta separato' },
+        { esercizioId: 'bulgari-manubri', nomePdf: 'Affondo bulgaro con manubrio controlaterale', ordine: 2,
+          blocchi: tutte([b(2, 10, 15)]), note: 'Manubrio nella mano opposta alla gamba che lavora' },
+        { esercizioId: 'leg-curl-sdraiato', nomePdf: 'Leg curl sdraiato', ordine: 3,
+          blocchi: tutte([b(2, 10, 15)]) },
+        { esercizioId: 'hyperextension', nomePdf: 'Hyperextension focus glutei e femorali', ordine: 4,
+          blocchi: tutte([b(2, 10, 15)]), note: 'Focus gluteo' },
+        { esercizioId: 'hip-thrust', nomePdf: 'Hip trust', ordine: 5,
+          blocchi: tutte([b(3, 10, 15)]), rest: 60 },
+        { esercizioId: 'polpacci-pressa', nomePdf: 'Polpacci (seduto o in piedi o alla leg press)', ordine: 6,
+          blocchi: tutte([b(4, 12, 15)]) },
+      ],
+    },
+  ],
+}
+
+// ————— PROGRAMMA PRECEDENTE — "Settembre Ottobre" (21/09 → 25/10/2026) —————
+// Resta nel codice perché i log di quel ciclo puntano al suo id; non è più selezionabile.
+export const PROGRAMMA_SETTEMBRE_OTTOBRE: Programma = {
   id: 'settembre-ottobre-2026',
   nome: 'Settembre / Ottobre',
   dataInizio: '2026-09-21',
@@ -250,18 +364,19 @@ export const PROGRAMMA_GIUGNO_LUGLIO: Programma = {
   ],
 }
 
-// Regole globali del ciclo (estratte da pag. 1 del PDF Settembre Ottobre)
+// Regole globali del ciclo (estratte da pag. 1 del PDF Novembre)
 export const REGOLE_GLOBALI = [
-  { t: 'Cedimento', d: 'Arriva a cedimento a ogni set effettivo. Prima fai 2-3 serie di avvicinamento progressive, lontane dal cedimento.' },
+  { t: 'Cedimento', d: 'Arriva a cedimento a ogni set indicato. Prima fai 2-3 serie di avvicinamento a carico progressivo: 30%, 50%, 80%.' },
+  { t: 'Progressione', d: 'Prima sali dentro il range di reps; arrivato al massimo aumenti il carico e riparti dal minimo.' },
   { t: 'Log book', d: 'Cerca di battere le tue performance nel corso delle settimane: carico o reps, non i set. L’app applica la doppia progressione sul range indicato.' },
   { t: 'Tempo', d: 'Eccentrica frenata 3s → fermo in massimo allungamento 0,5s → concentrica esplosiva.' },
   { t: 'Back off', d: 'Nelle celle «1×6-8 + 1×10-12» la seconda è il back off. Sul petto: F1 al petto. Scarico proposto −20/25% (regola dei cicli precedenti).' },
   { t: 'Mobilità', d: 'Upper: schiena e spalle (cat-camel, circonduzioni, elastici). Lower: anche e caviglie dopo la schiena.' },
   { t: 'Stretching', d: 'Statici 20-30" a fine allenamento: schiena, quadricipiti, femorali, glutei.' },
-  { t: 'Addome', d: '2 volte a settimana, prima di dorso e gambe: crunch al cavo con corda 3×12 · reverse su panchetta 3×20.' },
+  { t: 'Addome', d: 'Almeno 2 volte a settimana, prima di dorso e gambe: crunch al cavo con corda o alla macchina 3×10-12 pesanti · reverse su panchetta o appeso alla sbarra 3×10-15.' },
 ]
 
 export const ADDOME = {
   nome: 'ADDOME (prima della sessione)',
-  dettaglio: 'Crunch al cavo con corda 3×12 · Reverse su panchetta 3×20',
+  dettaglio: 'Crunch al cavo con corda o alla macchina 3×10-12 pesanti · Reverse su panchetta o appeso alla sbarra 3×10-15',
 }

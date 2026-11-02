@@ -57,6 +57,15 @@ export function tempoTimer(t: TimerRecupero, ora: number): { secondi: number; fi
   return { secondi: Math.max(rimasti, 0), finito: rimasti <= 0 }
 }
 
+// Nome nella scheda: quello del coach per intero («in piedi», «da seduto», «su panca a 80°»):
+// sono dettagli di esecuzione e non si accorciano al nome del catalogo.
+// Se l'esercizio è stato rinominato in app vince il nome personalizzato e quello del coach resta sotto.
+export function nomeInScheda(stato: Stato, p: Prescrizione): { titolo: string; coach: string | null } {
+  const personalizzato = stato.nomiEsercizi[p.esercizioId] || stato.canoniciUtente.find(c => c.id === p.esercizioId)?.nome
+  const coach = p.nomePdf || canonico(stato, p.esercizioId)?.nome || p.esercizioId
+  return personalizzato && personalizzato !== coach ? { titolo: personalizzato, coach } : { titolo: coach, coach: null }
+}
+
 export function canonico(stato: Stato, id: string) {
   const c = canonicoById(id) ?? stato.canoniciUtente.find(c => c.id === id)
   return c ? { ...c, nome: stato.nomiEsercizi[id] || c.nome } : undefined

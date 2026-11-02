@@ -1,44 +1,46 @@
 import type { Pasto } from '../types'
 
-// Piano alimentare "Settembre Ottobre" — inizio 16/09/2026, 5 settimane.
+// Piano alimentare "Novembre" — inizio 29/10/2026, 5 settimane, controllo 10/12 ore 10.
 // Timeline INDIPENDENTE dal programma allenamento (BRIEF §3).
-// Differenze dal piano Giu/Lug: pasta a pranzo 120 → 100g (80g nelle opzioni coi legumi),
-// pan bauletto a colazione 3 → 4 fettine. Il resto è identico.
-export const DIETA_INIZIO = '2026-09-16'
-export const DIETA_NOME = 'Set/Ott'
+// Differenze da Set/Ott: colazioni più cariche (8 fette, 65g cereali, 90g pane, 75g avena),
+// pasta a pranzo 100 → 120g (100g coi legumi), frutta secca allo spuntino 10 → 20g,
+// a cena pane nei giorni di riposo e riso in quelli di allenamento, via i 10g di fondente,
+// integrazione intraworkout nuova.
+export const DIETA_INIZIO = '2026-10-29'
+export const DIETA_NOME = 'Novembre'
 
 export const PASTI: Pasto[] = [
   {
     id: 'colazione', nome: 'Colazione',
     opzioni: [
-      { n: 1, voci: ['200ml latte proteico (o scremato + 15g proteine)', '6 fette biscottate integrali o 4 fettine pan bauletto', '20g fondente min 85% o 20g frutta secca'], categorie: ['latticini'] },
-      { n: 2, voci: ['20g burro di arachidi/mandorle/nocciole o 20g frutta secca', '50g cereali', '200ml latte proteico (o scremato + 15g proteine)'], categorie: ['latticini'] },
-      { n: 3, voci: ['2 uova + 150g albume', '200ml spremuta di arancia o caffè americano', '60g pane tostato'], categorie: ['uova'] },
-      { n: 4, titolo: 'Pancake', voci: ['200g albume', '60g farina di avena aromatizzata', '20g marmellata classica', '20g burro di arachidi'], categorie: ['uova'] },
+      { n: 1, voci: ['200ml latte proteico (o scremato + 15g proteine)', '8 fette biscottate integrali o 4 fettine pan bauletto', '20g fondente min 85% o 20g frutta secca'], categorie: ['latticini'] },
+      { n: 2, voci: ['20g burro di arachidi/mandorle/nocciole o 20g frutta secca', '65g cereali', '200ml latte proteico (o scremato + 15g proteine)'], categorie: ['latticini'] },
+      { n: 3, voci: ['2 uova + 150g albume', '200ml spremuta di arancia o caffè americano', '90g pane tostato'], categorie: ['uova'] },
+      { n: 4, titolo: 'Pancake', voci: ['200g albume', '75g farina di avena aromatizzata', '20g marmellata classica', '20g burro di arachidi'], categorie: ['uova'] },
     ],
   },
   {
     id: 'pranzo', nome: 'Pranzo',
     opzioni: [
-      { n: 1, voci: ['80g pasta con 150g legumi cotti (o minestrone o zucca)', '10g olio EVO', '1 scatoletta tonno GRANDE al naturale', '20g parmigiano'], categorie: ['legumi', 'pesce'] },
-      { n: 2, voci: ['100g pasta con verdure o salsa di pomodoro', '10g olio EVO', '150g petto di pollo', '20g parmigiano'], categorie: ['carne_bianca'] },
-      { n: 3, voci: ['100g pasta con verdure o salsa di pomodoro', '150g petto di tacchino', '10g olio EVO', '20g parmigiano'], categorie: ['carne_bianca'] },
-      { n: 4, voci: ['100g pasta', '100g salmone affumicato', 'Rucola, pomodorini', '20g parmigiano'], categorie: ['pesce'] },
-      { n: 5, voci: ['100g pasta', '150g macinato magro o hamburger magro', 'Verdure', '20g parmigiano'], categorie: ['carne_rossa'] },
-      { n: 6, voci: ['80g pasta con 150g legumi cotti (o minestrone o zucca)', 'Pomodori, insalata', '2 uova intere + 150g albume', '20g parmigiano'], categorie: ['legumi', 'uova'] },
-      { n: 7, voci: ['100g pasta', '100g tonno al naturale', '10g olio', 'Pomodorini', '20g parmigiano'], categorie: ['pesce'] },
-      { n: 8, voci: ['100g pasta o riso', '100g ricotta vaccina', '100g affettato magro', 'Verdure', '20g parmigiano'], categorie: ['affettato', 'latticini'] },
+      { n: 1, voci: ['100g pasta con 150g legumi cotti (o minestrone o zucca)', '10g olio EVO', '1 scatoletta tonno GRANDE al naturale', '20g parmigiano'], categorie: ['legumi', 'pesce'] },
+      { n: 2, voci: ['120g pasta con verdure o salsa di pomodoro', '10g olio EVO', '150g petto di pollo', '20g parmigiano'], categorie: ['carne_bianca'] },
+      { n: 3, voci: ['120g pasta con verdure o salsa di pomodoro', '150g petto di tacchino', '10g olio EVO', '20g parmigiano'], categorie: ['carne_bianca'] },
+      { n: 4, voci: ['120g pasta', '100g salmone affumicato', 'Rucola, pomodorini', '20g parmigiano'], categorie: ['pesce'] },
+      { n: 5, voci: ['120g pasta', '150g macinato magro o hamburger magro', 'Verdure', '20g parmigiano'], categorie: ['carne_rossa'] },
+      { n: 6, voci: ['100g pasta con 150g legumi cotti (o minestrone o zucca)', 'Pomodori, insalata', '2 uova intere + 150g albume', '20g parmigiano'], categorie: ['legumi', 'uova'] },
+      { n: 7, voci: ['120g pasta', '100g tonno al naturale', '10g olio', 'Pomodorini', '20g parmigiano'], categorie: ['pesce'] },
+      { n: 8, voci: ['120g pasta o riso', '100g ricotta vaccina', '100g affettato magro', 'Verdure', '20g parmigiano'], categorie: ['affettato', 'latticini'] },
     ],
   },
   {
     id: 'spuntino', nome: 'Spuntino pomeriggio', nota: 'Puoi dividerlo o spostarlo',
     opzioni: [
-      { n: 1, voci: ['1 frutto', '10g mandorle o noci o nocciole', '35g proteine in polvere'], categorie: [] },
-      { n: 2, voci: ['10g mandorle', '150g yogurt greco bianco 0% + 15g proteine in polvere'], categorie: ['latticini'] },
+      { n: 1, voci: ['1 frutto', '20g mandorle o noci o nocciole', '35g proteine in polvere'], categorie: [] },
+      { n: 2, voci: ['20g mandorle', '150g yogurt greco bianco 0% + 15g proteine in polvere'], categorie: ['latticini'] },
     ],
   },
   {
-    id: 'cena', nome: 'Cena', nota: 'Base fissa: 120g pane di segale/farro/cereali oppure 80g riso · verdura a scelta · 10g fondente min 85%',
+    id: 'cena', nome: 'Cena', nota: 'Base fissa: riposo 120g pane di segale/farro/cereali · allenamento 80g riso · verdura a scelta',
     opzioni: [
       { n: 1, voci: ['250g merluzzo', '15g olio EVO (sulla verdura)'], categorie: ['pesce'] },
       { n: 2, voci: ['250g filetto di salmone o tonno fresco', '5g olio EVO (sulla verdura)'], categorie: ['pesce'] },
@@ -60,6 +62,7 @@ export const FREQUENZE = [
 export const INTEGRAZIONE = {
   colazione: '1 multivitaminico + 0,5g vit. C + 4-5g creatina creapure',
   cena: '3g omega 3 + 2000 UI vit. D3+K2',
+  intra: '20g ciclodestrine, 1g sale, 5g creatina, 10g essenziali in polvere aromatizzati',
 }
 
 export const REGOLE_DIETA = [
